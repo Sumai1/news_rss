@@ -1,0 +1,20 @@
+# Maven
+target/
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Node / frontend
+node_modules/
+dist/
+.npm/
+
+# Logs
+*.log
+
+# OS
+.DS_Store

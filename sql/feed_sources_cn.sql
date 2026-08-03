@@ -1,0 +1,32 @@
+-- 全量替换订阅源为中文资讯源
+TRUNCATE feed_source;
+
+INSERT INTO feed_source (source_name, rss_url, category, weight) VALUES
+  ('阮一峰的网络日志', 'https://www.ruanyifeng.com/blog/atom.xml', '科技', 9),
+  ('少数派',          'https://sspai.com/feed',                   '数码', 8),
+  ('36氪',            'https://36kr.com/feed',                    '创投', 8),
+  ('InfoQ中文',       'https://www.infoq.cn/feed',                '开发', 7),
+  ('cnBeta',          'https://www.cnbeta.com.tw/backend.php',    '科技', 7),
+  ('钛媒体',          'https://www.tmtpost.com/rss.xml',          '商业', 6),
+  ('爱范儿',          'https://www.ifanr.com/feed',               '科技', 7),
+  ('界面新闻',        'https://a.jiemian.com/index.php?m=article&a=rss', '财经', 6),
+  ('联合早报',        'https://feedx.net/rss/zaobao.xml',         '时事', 8),
+  ('FT中文网',        'http://www.ftchinese.com/rss/feed',         '财经', 8),
+  ('纽约时报中文网',  'https://feedx.net/rss/nytimes.xml',        '时事', 7),
+  ('BBC中文网',       'https://feedx.net/rss/bbc.xml',            '时事', 7),
+  ('德国之声',        'https://feedx.net/rss/dw.xml',             '时事', 7),
+  ('法国国际广播电台','https://feedx.net/rss/rfi.xml',            '时事', 7),
+  ('日经中文网',      'https://feedx.net/rss/nikkei.xml',         '财经', 7),
+  ('澎湃人物',        'https://rssforever.com/thepaper/list/25631',   '社会', 9),
+  ('澎湃镜相',        'https://rssforever.com/thepaper/list/25634',   '社会', 8),
+  ('冰点周刊',        'https://rssforever.com/wechat/mp/msghistory/bingdianzhoukan', '社会', 9),
+  ('剥洋葱people',    'https://rssforever.com/wechat/mp/msghistory/boyangcongpeople', '社会', 8),
+  ('网易看客',        'https://rssforever.com/wechat/mp/msghistory/pic163', '社会', 8),
+  ('南方周末',        'https://rssforever.com/infzm/2',                '社会', 9),
+  ('V2EX',            'https://www.v2ex.com/index.xml',            '社区', 5),
+  ('Solidot',         'https://www.solidot.org/index.rss',         '科技', 8),
+  ('澎湃新闻',        'https://feedx.net/rss/thepaper.xml',        '时事', 8),
+  ('财联社',          'https://rssforever.com/cls/telegraph',      '财经', 8),
+  ('华尔街见闻',      'https://rssforever.com/wallstreetcn/news',  '财经', 8),
+  ('新浪新闻',        'https://rssforever.com/sina/discovery/focus','时事', 8),
+  ('路透社 (Reuters)','https://news.google.com/rss/search?q=site:reuters.com+world&hl=en-US&gl=US&ceid=US:en', '时事', 8);

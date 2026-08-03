@@ -1,0 +1,110 @@
+# AI 资讯聚合平台 - 中间件环境
+# 启动: docker compose up -d
+# 停止: docker compose down   (保留数据)   /   docker compose down -v (清空数据卷)
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ai-news-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: ai_news_db
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 首次启动自动执行建表脚本
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123456"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    # 必须使用 redis-stack: 自带 RediSearch 模块, 后续 Vector Store 向量检索依赖它
+    image: redis/redis-stack:latest
+    container_name: ai-news-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"    # Redis 协议端口
+      - "127.0.0.1:8001:8001"    # RedisInsight 可视化面板
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api-server:
+    image: eclipse-temurin:21-jre
+    container_name: ai-news-api-server
+    hostname: api-server
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./api-server/target/api-server-1.0.0.jar:/app/api-server.jar:ro
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/ai_news_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_DATA_REDIS_HOST=redis
+      - TZ=Asia/Shanghai
+    ports:
+      - "127.0.0.1:8083:8083"
+    command: ["java", "-Dfile.encoding=UTF-8", "-jar", "/app/api-server.jar"]
+
+  crawler:
+    image: eclipse-temurin:21-jre
+    container_name: ai-news-crawler
+    hostname: crawler
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./crawler/target/crawler-1.0.0.jar:/app/crawler.jar:ro
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/ai_news_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_DATA_REDIS_HOST=redis
+      - REDISSON_ADDRESS=redis://redis:6379
+      - CRAWLER_FIXED_DELAY=900000
+      - TZ=Asia/Shanghai
+    command: ["java", "-Dfile.encoding=UTF-8", "-jar", "/app/crawler.jar"]
+
+  frontend:
+    image: nginx:alpine
+    container_name: ai-news-frontend
+    restart: unless-stopped
+    depends_on:
+      - api-server
+    ports:
+      - "5173:80"
+    volumes:
+      - ./frontend/dist:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+  rsshub:
+    image: diygod/rsshub:latest
+    container_name: ai-news-rsshub
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:12006:12006"
+    environment:
+      - PORT=12006
+      - NODE_ENV=production
+      - CACHE_TYPE=redis
+      - REDIS_URL=redis://redis:6379/1
+
+volumes:
+  mysql-data:
+  redis-data:

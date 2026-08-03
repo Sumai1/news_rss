@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ainews.common.mapper.ArticleMapper">
+
+    <resultMap id="articleFeedMap" type="com.ainews.common.dto.ArticleFeedVO">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="originalUrl" column="original_url"/>
+        <result property="sourceName" column="source_name"/>
+        <result property="publishTime" column="publish_time"/>
+        <result property="summary" column="summary"/>
+    </resultMap>
+
+    <!--
+      资讯流查询:
+      - article 联 feed_source 取来源名
+      - 截取正文前200字作为摘要(去HTML标签)
+      - 按 publish_time 倒序; 分页由 MyBatis-Plus 插件自动拼接 LIMIT
+    -->
+    <select id="selectArticleFeed" resultMap="articleFeedMap">
+        SELECT a.id,
+               a.title,
+               a.original_url,
+               a.publish_time,
+               fs.source_name,
+               LEFT(REPLACE(REPLACE(REGEXP_REPLACE(a.content, '&lt;[^&gt;]+&gt;', ''), '&amp;nbsp;', ' '), '\\n', ' '), 200) AS summary
+        FROM article a
+                 LEFT JOIN feed_source fs ON fs.id = a.source_id
+        <where>
+            <if test="category != null and category != ''">
+                fs.category = #{category}
+            </if>
+        </where>
+        ORDER BY a.publish_time DESC
+    </select>
+
+    <!-- 文章详情 -->
+    <resultMap id="articleDetailMap" type="com.ainews.common.dto.ArticleDetailVO">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="contentBlocks" column="content_blocks"/>
+        <result property="originalUrl" column="original_url"/>
+        <result property="sourceName" column="source_name"/>
+        <result property="publishTime" column="publish_time"/>
+    </resultMap>
+
+    <select id="selectArticleDetail" resultMap="articleDetailMap">
+        SELECT a.id,
+               a.title,
+               a.content,
+               a.content_blocks,
+               a.original_url,
+               a.publish_time,
+               fs.source_name
+        FROM article a
+                 LEFT JOIN feed_source fs ON fs.id = a.source_id
+        WHERE a.id = #{id}
+    </select>
+
+</mapper>
